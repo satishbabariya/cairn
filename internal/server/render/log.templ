@@ -1,0 +1,42 @@
+package render
+
+import (
+	"fmt"
+	cairngit "github.com/satishbabariya/cairn/internal/git"
+)
+
+type LogData struct {
+	Npub       string
+	Repo       string
+	Mode       string
+	Ref        string
+	Commits    []cairngit.CommitSummary
+	NextCursor string
+}
+
+templ Log(d LogData) {
+	@Layout(d.Npub+"/"+d.Repo+" — log "+d.Ref, d.Mode) {
+		<h2>Log @ { d.Ref }</h2>
+		<table class="log">
+			<tbody>
+				for _, c := range d.Commits {
+					<tr>
+						<td class="oid">
+							<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+show/%s", d.Npub, d.Repo, c.Hash.String())) }>
+								<code>{ c.Hash.String()[:8] }</code>
+							</a>
+						</td>
+						<td>{ c.Subject }</td>
+						<td class="muted">{ c.Author }</td>
+						<td class="muted">{ c.When.Format("2006-01-02") }</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+		if d.NextCursor != "" {
+			<p>
+				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+log/%s?cursor=%s", d.Npub, d.Repo, d.Ref, d.NextCursor)) }>older →</a>
+			</p>
+		}
+	}
+}
