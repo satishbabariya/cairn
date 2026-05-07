@@ -1,0 +1,23 @@
+package render
+
+templ Layout(title string, mode string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<title>{ title } — cairn</title>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<link rel="stylesheet" href="/+static/cairn.css"/>
+		</head>
+		<body data-mode={ mode }>
+			<header>
+				<a href="/"><strong>cairn</strong></a>
+				<span class="mode-pill">{ mode }</span>
+			</header>
+			<main>
+				{ children... }
+			</main>
+			<script type="module" src="/+static/islands/theme-toggle.js"></script>
+		</body>
+	</html>
+}
