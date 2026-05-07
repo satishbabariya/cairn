@@ -16,6 +16,7 @@ import (
 	"github.com/satishbabariya/cairn/internal/index"
 	"github.com/satishbabariya/cairn/internal/logging"
 	"github.com/satishbabariya/cairn/internal/server"
+	"github.com/satishbabariya/cairn/internal/storage"
 )
 
 func main() {
@@ -71,7 +72,13 @@ func run(args []string) error {
 		return fmt.Errorf("migrate: %w", err)
 	}
 
-	handler, err := server.New(cfg, db, log)
+	mgr, err := storage.NewManager(cfg)
+	if err != nil {
+		return fmt.Errorf("storage manager: %w", err)
+	}
+	defer mgr.Close()
+
+	handler, err := server.New(cfg, db, mgr, log)
 	if err != nil {
 		return fmt.Errorf("server.New: %w", err)
 	}

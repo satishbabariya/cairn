@@ -12,8 +12,10 @@ import (
 	"testing"
 
 	"github.com/satishbabariya/cairn/internal/config"
+	"github.com/satishbabariya/cairn/internal/git/fixture"
 	"github.com/satishbabariya/cairn/internal/index"
 	"github.com/satishbabariya/cairn/internal/server"
+	"github.com/satishbabariya/cairn/internal/storage"
 )
 
 func newDB(t *testing.T) *sql.DB {
@@ -31,9 +33,23 @@ func newDB(t *testing.T) *sql.DB {
 
 func newServer(t *testing.T) http.Handler {
 	t.Helper()
-	cfg := config.Config{Mode: "personal"}
+	bare := fixture.BareRepo(t, []fixture.Commit{
+		{Message: "init", Files: []fixture.File{{Path: "README.md", Content: "hello"}}},
+	})
+	cfg := config.Config{
+		Mode: "personal",
+		ManualRepos: []config.ManualRepo{
+			{Npub: "n", Name: "r", Path: bare},
+		},
+	}
+	mgr, err := storage.NewManager(cfg)
+	if err != nil {
+		t.Fatalf("NewManager: %v", err)
+	}
+	t.Cleanup(func() { _ = mgr.Close() })
+
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	h, err := server.New(cfg, newDB(t), log)
+	h, err := server.New(cfg, newDB(t), mgr, log)
 	if err != nil {
 		t.Fatalf("server.New: %v", err)
 	}
@@ -50,8 +66,13 @@ func TestRouter_Routes(t *testing.T) {
 		{"/+health/ready", 200, "ready"},
 		{"/+metrics", 200, "cairn_requests_total"},
 		{"/", 200, "cairn"},
-		{"/npub1abc/myrepo", 200, "npub1abc"},
-		{"/+/no/such/path", 404, ""},
+		{"/n/r", 200, "README.md"},
+		{"/n/r/+refs", 200, "Branches"},
+		{"/n/r/+log/HEAD", 200, "init"},
+		{"/n/r/+/HEAD/README.md", 200, "hello"},
+		{"/n/r/+raw/HEAD/README.md", 200, "hello"},
+		{"/no/such/repo", 404, ""},
+		{"/n/r/+/bogus/", 404, ""},
 	}
 	h := newServer(t)
 	for _, tc := range cases {
@@ -59,7 +80,7 @@ func TestRouter_Routes(t *testing.T) {
 			rr := httptest.NewRecorder()
 			h.ServeHTTP(rr, httptest.NewRequest("GET", tc.path, nil))
 			if rr.Code != tc.wantCode {
-				t.Fatalf("status: want %d, got %d", tc.wantCode, rr.Code)
+				t.Fatalf("status: want %d, got %d (body=%s)", tc.wantCode, rr.Code, rr.Body.String())
 			}
 			if tc.wantInBody != "" && !strings.Contains(rr.Body.String(), tc.wantInBody) {
 				t.Fatalf("body missing %q: %s", tc.wantInBody, rr.Body.String())

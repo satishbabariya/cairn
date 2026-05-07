@@ -12,14 +12,11 @@ import (
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
+	"github.com/satishbabariya/cairn/internal/storage"
 )
 
 // New assembles the cairn HTTP handler from its dependencies.
-//
-// All Plan-01 routes live here. Later plans extend this without changing the
-// signature: they add fields to dependencies (db, queues, etc.) and additional
-// handler registrations.
-func New(cfg config.Config, db *sql.DB, log *slog.Logger) (http.Handler, error) {
+func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, log *slog.Logger) (http.Handler, error) {
 	reg := prometheus.NewRegistry()
 
 	r := chi.NewRouter()
@@ -33,7 +30,17 @@ func New(cfg config.Config, db *sql.DB, log *slog.Logger) (http.Handler, error) 
 	r.Mount("/+static", handlers.Static(build.Assets()))
 
 	r.Method("GET", "/", handlers.Home(cfg.Mode))
-	r.Method("GET", "/{npub}/{repo}", handlers.RepoPlaceholder(cfg.Mode))
+
+	r.Route("/{npub}/{repo}", func(sub chi.Router) {
+		sub.Use(middleware.RepoLookup(mgr))
+		sub.Get("/", handlers.RepoIndex(cfg.Mode))
+		sub.Get("/+refs", handlers.Refs(cfg.Mode))
+		sub.Get("/+log/{ref}", handlers.Log(cfg.Mode))
+		sub.Get("/+show/{oid}", handlers.Show(cfg.Mode))
+		sub.Get("/+raw/{ref}/*", handlers.Raw())
+		sub.Get("/+archive/{filename}", handlers.Archive())
+		sub.Get("/+/{ref}/*", handlers.Path(cfg.Mode))
+	})
 
 	return r, nil
 }
