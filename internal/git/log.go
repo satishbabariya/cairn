@@ -37,7 +37,7 @@ func (f *Facade) Log(start plumbing.Hash, cursor string, limit int) (LogPage, er
 			return LogPage{}, fmt.Errorf("invalid cursor %q", cursor)
 		}
 	}
-	iter, err := f.r.Log(&logFromOptions(from))
+	iter, err := f.r.Log(logFromOptions(from))
 	if err != nil {
 		return LogPage{}, fmt.Errorf("log: %w", err)
 	}

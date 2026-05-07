@@ -6,6 +6,6 @@ import (
 )
 
 // logFromOptions returns LogOptions configured to walk from h.
-func logFromOptions(h plumbing.Hash) gogit.LogOptions {
-	return gogit.LogOptions{From: h}
+func logFromOptions(h plumbing.Hash) *gogit.LogOptions {
+	return &gogit.LogOptions{From: h}
 }
