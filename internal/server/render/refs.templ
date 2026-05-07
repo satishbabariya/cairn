@@ -1,0 +1,48 @@
+package render
+
+import (
+	"fmt"
+	cairngit "github.com/satishbabariya/cairn/internal/git"
+)
+
+type RefsData struct {
+	Npub string
+	Repo string
+	Mode string
+	Refs cairngit.RefList
+}
+
+templ Refs(d RefsData) {
+	@Layout(d.Npub+"/"+d.Repo+" — refs", d.Mode) {
+		<section>
+			<h2>Branches</h2>
+			<table>
+				<tbody>
+					for _, b := range d.Refs.Branches {
+						<tr>
+							<td>
+								<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/", d.Npub, d.Repo, b.Name)) }>{ b.Name }</a>
+							</td>
+							<td><code>{ b.Hash.String()[:8] }</code></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+		<section>
+			<h2>Tags</h2>
+			<table>
+				<tbody>
+					for _, tag := range d.Refs.Tags {
+						<tr>
+							<td>
+								<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/", d.Npub, d.Repo, tag.Name)) }>{ tag.Name }</a>
+							</td>
+							<td><code>{ tag.Hash.String()[:8] }</code></td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+	}
+}
