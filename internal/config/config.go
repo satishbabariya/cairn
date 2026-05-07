@@ -42,20 +42,64 @@ func defaults() Config {
 }
 
 // Load reads the TOML config at path. A missing file is not an error; defaults
-// are returned. An unreadable or invalid file is an error.
+// are returned. CAIRN_* environment variables overlay the file. An unreadable
+// or invalid file is an error.
 func Load(path string) (Config, error) {
 	cfg := defaults()
 	body, err := os.ReadFile(path)
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return cfg, validate(cfg)
+		if !errors.Is(err, fs.ErrNotExist) {
+			return cfg, fmt.Errorf("read config %q: %w", path, err)
 		}
-		return cfg, fmt.Errorf("read config %q: %w", path, err)
+	} else {
+		if _, err := toml.Decode(string(body), &cfg); err != nil {
+			return cfg, fmt.Errorf("parse config %q: %w", path, err)
+		}
 	}
-	if _, err := toml.Decode(string(body), &cfg); err != nil {
-		return cfg, fmt.Errorf("parse config %q: %w", path, err)
-	}
+	cfg = envOverlay(cfg)
 	return cfg, validate(cfg)
+}
+
+// envOverlay overlays CAIRN_* environment variables on top of cfg, returning
+// the merged config. Only a small allowlist is exposed.
+func envOverlay(cfg Config) Config {
+	get := func(key string, dst *string) {
+		if v, ok := os.LookupEnv(key); ok && v != "" {
+			*dst = v
+		}
+	}
+	get("CAIRN_MODE", &cfg.Mode)
+	get("CAIRN_LISTEN", &cfg.Listen)
+	get("CAIRN_DATA_DIR", &cfg.DataDir)
+	get("CAIRN_EXTERNAL_URL", &cfg.ExternalURL)
+	get("CAIRN_LOG_LEVEL", &cfg.Telemetry.LogLevel)
+	get("CAIRN_LOG_FORMAT", &cfg.Telemetry.LogFormat)
+	return cfg
+}
+
+// Flags is the set of CLI overrides accepted by cmd/cairn.
+type Flags struct {
+	Mode    *string
+	Listen  *string
+	DataDir *string
+	Debug   *bool
+}
+
+// ApplyFlags layers CLI flags on top of cfg. Nil pointers are no-ops.
+func ApplyFlags(cfg Config, f Flags) Config {
+	if f.Mode != nil {
+		cfg.Mode = *f.Mode
+	}
+	if f.Listen != nil {
+		cfg.Listen = *f.Listen
+	}
+	if f.DataDir != nil {
+		cfg.DataDir = *f.DataDir
+	}
+	if f.Debug != nil && *f.Debug {
+		cfg.Telemetry.LogLevel = "debug"
+	}
+	return cfg
 }
 
 func validate(c Config) error {

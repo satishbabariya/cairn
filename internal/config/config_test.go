@@ -79,3 +79,43 @@ func TestLoad_RejectsUnknownMode(t *testing.T) {
 		t.Fatal("Load: want error for unknown mode, got nil")
 	}
 }
+
+func TestLoad_EnvOverlay(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "cairn.toml")
+	if err := os.WriteFile(path, []byte(`mode = "personal"`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("CAIRN_MODE", "gateway")
+	t.Setenv("CAIRN_LISTEN", ":7000")
+	t.Setenv("CAIRN_DATA_DIR", "/srv/cairn")
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Mode != "gateway" {
+		t.Errorf("env CAIRN_MODE not applied: got %q", cfg.Mode)
+	}
+	if cfg.Listen != ":7000" {
+		t.Errorf("env CAIRN_LISTEN not applied: got %q", cfg.Listen)
+	}
+	if cfg.DataDir != "/srv/cairn" {
+		t.Errorf("env CAIRN_DATA_DIR not applied: got %q", cfg.DataDir)
+	}
+}
+
+func TestApplyFlags_OverridesEnvAndFile(t *testing.T) {
+	cfg := config.Config{Mode: "personal", Listen: ":8080", DataDir: "./data",
+		Telemetry: config.Telemetry{LogLevel: "info", LogFormat: "json"}}
+	flags := config.Flags{
+		Mode:    strPtr("repo"),
+		Listen:  strPtr(":9001"),
+		DataDir: strPtr("/tmp/cairn-test"),
+	}
+	got := config.ApplyFlags(cfg, flags)
+	if got.Mode != "repo" || got.Listen != ":9001" || got.DataDir != "/tmp/cairn-test" {
+		t.Fatalf("flags not applied: %+v", got)
+	}
+}
+
+func strPtr(s string) *string { return &s }
