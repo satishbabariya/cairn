@@ -1,0 +1,45 @@
+package render
+
+import (
+	"fmt"
+	"strconv"
+	cairngit "github.com/satishbabariya/cairn/internal/git"
+)
+
+type ShowData struct {
+	Npub   string
+	Repo   string
+	Mode   string
+	Detail cairngit.CommitDetail
+}
+
+templ Show(d ShowData) {
+	@Layout(d.Npub+"/"+d.Repo+" — "+d.Detail.Hash.String()[:8], d.Mode) {
+		<section>
+			<h2>{ d.Detail.Subject }</h2>
+			<p class="muted">
+				<code>{ d.Detail.Hash.String() }</code> · { d.Detail.Author } · { d.Detail.When.Format("2006-01-02 15:04:05 MST") }
+			</p>
+			if d.Detail.Body != "" {
+				<pre class="body">{ d.Detail.Body }</pre>
+			}
+		</section>
+		<section class="diffstat">
+			<h3>Files changed: { strconv.Itoa(len(d.Detail.Files)) }</h3>
+			<table>
+				<tbody>
+					for _, f := range d.Detail.Files {
+						<tr>
+							<td>{ f.Path }</td>
+							<td class="add">+{ strconv.Itoa(f.Added) }</td>
+							<td class="del">-{ strconv.Itoa(f.Deleted) }</td>
+							<td>
+								<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/%s", d.Npub, d.Repo, d.Detail.Hash.String(), f.Path)) }>view</a>
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+	}
+}
