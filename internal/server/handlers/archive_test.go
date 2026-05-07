@@ -3,7 +3,6 @@ package handlers_test
 import (
 	"compress/gzip"
 	"io"
-	"net/http"
 	"net/http/httptest"
 	"os/exec"
 	"testing"
