@@ -65,7 +65,13 @@ func (f *Facade) WalkPath(commit plumbing.Hash, p string) (PathEntry, error) {
 
 	entry, err := tree.FindEntry(clean)
 	if err != nil {
-		if errors.Is(err, object.ErrFileNotFound) || errors.Is(err, object.ErrEntryNotFound) {
+		// go-git returns multiple sentinels here (ErrFileNotFound,
+		// ErrEntryNotFound, ErrDirectoryNotFound); treat any "not found"
+		// as ErrPathNotFound.
+		if errors.Is(err, object.ErrFileNotFound) ||
+			errors.Is(err, object.ErrEntryNotFound) ||
+			errors.Is(err, object.ErrDirectoryNotFound) ||
+			strings.Contains(err.Error(), "not found") {
 			return PathEntry{}, ErrPathNotFound
 		}
 		return PathEntry{}, fmt.Errorf("find %q: %w", clean, err)
