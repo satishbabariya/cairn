@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:20-alpine AS web
+WORKDIR /src/web
+COPY web/package.json web/package-lock.json* ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+FROM golang:1.23-alpine AS go-build
+WORKDIR /src
+RUN apk add --no-cache git
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+COPY --from=web /src/build/dist ./build/dist
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/cairn ./cmd/cairn
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates git ripgrep tini \
+    && addgroup -S cairn && adduser -S -G cairn cairn
+COPY --from=go-build /out/cairn /usr/local/bin/cairn
+USER cairn
+EXPOSE 8080
+ENTRYPOINT ["/sbin/tini", "--", "/usr/local/bin/cairn"]
+CMD ["--config", "/etc/cairn/cairn.toml"]
