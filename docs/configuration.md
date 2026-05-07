@@ -1,0 +1,40 @@
+# Configuration
+
+Cairn reads a single TOML file (default `/etc/cairn/cairn.toml`). Environment
+variables prefixed `CAIRN_` and CLI flags overlay the file.
+
+## Plan-01 keys
+
+```toml
+mode = "personal"             # personal | gateway | repo
+listen = ":8080"
+data_dir = "/var/lib/cairn"
+external_url = "https://cairn.example.org"
+
+[telemetry]
+log_level = "info"            # debug | info | warn | error
+log_format = "json"           # text | json
+```
+
+## Environment overlays
+
+| Variable                | Maps to                |
+|-------------------------|------------------------|
+| `CAIRN_MODE`            | `mode`                 |
+| `CAIRN_LISTEN`          | `listen`               |
+| `CAIRN_DATA_DIR`        | `data_dir`             |
+| `CAIRN_EXTERNAL_URL`    | `external_url`         |
+| `CAIRN_LOG_LEVEL`       | `telemetry.log_level`  |
+| `CAIRN_LOG_FORMAT`      | `telemetry.log_format` |
+
+## CLI flags
+
+| Flag           | Maps to                 |
+|----------------|-------------------------|
+| `--config`     | path to TOML file       |
+| `--mode`       | `mode`                  |
+| `--listen`     | `listen`                |
+| `--data-dir`   | `data_dir`              |
+| `--debug`      | sets `log_level=debug`  |
+
+Later plans add the `[git]`, `[nostr]`, `[gateway]`, `[personal]`, `[repo]`, `[auth]`, `[render]`, and `[overrides]` sections described in the design spec.
