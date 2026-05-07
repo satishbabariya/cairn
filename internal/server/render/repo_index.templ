@@ -1,0 +1,62 @@
+package render
+
+import (
+	"fmt"
+	cairngit "github.com/satishbabariya/cairn/internal/git"
+)
+
+type RepoIndexData struct {
+	Npub      string
+	Repo      string
+	Mode      string
+	HeadShort string
+	HeadFull  string
+	Subject   string
+	Author    string
+	When      string
+	Children  []cairngit.PathEntry
+	ReadmeRaw string
+}
+
+templ RepoIndex(d RepoIndexData) {
+	@Layout(d.Npub+"/"+d.Repo, d.Mode) {
+		<section class="repo-head">
+			<h1>{ d.Npub }/{ d.Repo }</h1>
+			<p class="commit">
+				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+show/%s", d.Npub, d.Repo, d.HeadFull)) }>
+					<code>{ d.HeadShort }</code>
+				</a>
+				{ d.Subject } <span class="muted">— { d.Author }, { d.When }</span>
+			</p>
+			<p class="links">
+				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+log/HEAD", d.Npub, d.Repo)) }>log</a>
+				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+refs", d.Npub, d.Repo)) }>refs</a>
+				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+archive/HEAD.tar.gz", d.Npub, d.Repo)) }>archive</a>
+			</p>
+		</section>
+		<section class="tree">
+			<table>
+				<tbody>
+					for _, c := range d.Children {
+						<tr>
+							<td>{ c.Kind.String() }</td>
+							<td>
+								if c.Kind == cairngit.EntryTree {
+									<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/HEAD/%s/", d.Npub, d.Repo, c.Path)) }>{ c.Name }/</a>
+								} else {
+									<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/HEAD/%s", d.Npub, d.Repo, c.Path)) }>{ c.Name }</a>
+								}
+							</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		</section>
+		if d.ReadmeRaw != "" {
+			<section class="readme">
+				<h2>README</h2>
+				<pre>{ d.ReadmeRaw }</pre>
+			</section>
+		}
+	}
+}
