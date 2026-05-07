@@ -1,0 +1,43 @@
+package render
+
+import (
+	"fmt"
+	"strconv"
+)
+
+type BlobData struct {
+	Npub  string
+	Repo  string
+	Mode  string
+	Ref   string
+	Path  string
+	Size  int64
+	Lines []string
+	OID   string
+}
+
+templ Blob(d BlobData) {
+	@Layout(d.Npub+"/"+d.Repo+" — "+d.Path, d.Mode) {
+		<nav class="breadcrumbs">
+			<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s", d.Npub, d.Repo)) }>{ d.Npub }/{ d.Repo }</a>
+			<span> / </span>
+			<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/", d.Npub, d.Repo, d.Ref)) }>tree</a>
+			<span> / </span>
+			<span>{ d.Path }</span>
+		</nav>
+		<p class="muted">
+			{ strconv.FormatInt(d.Size, 10) } bytes ·
+			<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+raw/%s/%s", d.Npub, d.Repo, d.Ref, d.Path)) }>raw</a>
+		</p>
+		<table class="blob">
+			<tbody>
+				for i, line := range d.Lines {
+					<tr id={ fmt.Sprintf("L%d", i+1) }>
+						<td class="ln"><a href={ templ.SafeURL(fmt.Sprintf("#L%d", i+1)) }>{ strconv.Itoa(i+1) }</a></td>
+						<td class="src"><pre>{ line }</pre></td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	}
+}

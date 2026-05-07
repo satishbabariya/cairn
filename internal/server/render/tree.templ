@@ -1,0 +1,47 @@
+package render
+
+import (
+	"fmt"
+	cairngit "github.com/satishbabariya/cairn/internal/git"
+)
+
+type TreeData struct {
+	Npub     string
+	Repo     string
+	Mode     string
+	Ref      string
+	Path     string
+	Children []cairngit.PathEntry
+}
+
+templ Tree(d TreeData) {
+	@Layout(d.Npub+"/"+d.Repo+" — "+d.Path, d.Mode) {
+		<nav class="breadcrumbs">
+			<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s", d.Npub, d.Repo)) }>{ d.Npub }/{ d.Repo }</a>
+			@breadcrumbSegments(d)
+		</nav>
+		<table class="tree">
+			<tbody>
+				for _, c := range d.Children {
+					<tr>
+						<td>{ c.Kind.String() }</td>
+						<td>
+							if c.Kind == cairngit.EntryTree {
+								<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/%s/", d.Npub, d.Repo, d.Ref, c.Path)) }>{ c.Name }/</a>
+							} else {
+								<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/%s", d.Npub, d.Repo, d.Ref, c.Path)) }>{ c.Name }</a>
+							}
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	}
+}
+
+templ breadcrumbSegments(d TreeData) {
+	for i, seg := range splitPath(d.Path) {
+		<span> / </span>
+		<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/%s/", d.Npub, d.Repo, d.Ref, joinUpTo(d.Path, i))) }>{ seg }</a>
+	}
+}
