@@ -1,0 +1,10 @@
+# cairn example configuration. Copy to /etc/cairn/cairn.toml and edit.
+
+mode = "personal"            # personal | gateway | repo
+listen = ":8080"
+data_dir = "/var/lib/cairn"
+external_url = "https://cairn.example.org"
+
+[telemetry]
+log_level = "info"           # debug | info | warn | error
+log_format = "json"          # text | json

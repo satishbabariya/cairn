@@ -1,0 +1,33 @@
+[Unit]
+Description=Cairn — Nostr-native git repository browser
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=cairn
+Group=cairn
+ExecStart=/usr/local/bin/cairn --config /etc/cairn/cairn.toml
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+StateDirectory=cairn
+
+[Install]
+WantedBy=multi-user.target
