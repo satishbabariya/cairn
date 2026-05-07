@@ -21,7 +21,17 @@ type Config struct {
 	DataDir     string `toml:"data_dir"`
 	ExternalURL string `toml:"external_url"`
 
-	Telemetry Telemetry `toml:"telemetry"`
+	Telemetry   Telemetry    `toml:"telemetry"`
+	ManualRepos []ManualRepo `toml:"manual_repos"`
+}
+
+// ManualRepo points cairn at a bare git clone on local disk, addressed by
+// the (npub, name) pair used in URLs. Plan 02 reads only manual_repos; later
+// plans add repos discovered via Nostr.
+type ManualRepo struct {
+	Npub string `toml:"npub"`
+	Name string `toml:"name"`
+	Path string `toml:"path"`
 }
 
 type Telemetry struct {
@@ -117,6 +127,11 @@ func validate(c Config) error {
 	case "text", "json":
 	default:
 		return fmt.Errorf("config: telemetry.log_format %q must be text|json", c.Telemetry.LogFormat)
+	}
+	for i, r := range c.ManualRepos {
+		if r.Npub == "" || r.Name == "" || r.Path == "" {
+			return fmt.Errorf("config: manual_repos[%d] requires npub, name, and path (got %+v)", i, r)
+		}
 	}
 	return nil
 }

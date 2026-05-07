@@ -119,3 +119,56 @@ func TestApplyFlags_OverridesEnvAndFile(t *testing.T) {
 }
 
 func strPtr(s string) *string { return &s }
+
+func TestLoad_ManualRepos(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "cairn.toml")
+	body := `
+mode = "personal"
+
+[[manual_repos]]
+npub = "npub1abc"
+name = "alpha"
+path = "/srv/cairn/alpha.git"
+
+[[manual_repos]]
+npub = "npub1abc"
+name = "beta"
+path = "/srv/cairn/beta.git"
+`
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(path)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if got := len(cfg.ManualRepos); got != 2 {
+		t.Fatalf("manual_repos len: want 2, got %d", got)
+	}
+	if cfg.ManualRepos[0].Name != "alpha" || cfg.ManualRepos[0].Path != "/srv/cairn/alpha.git" {
+		t.Fatalf("manual_repos[0] mismatch: %+v", cfg.ManualRepos[0])
+	}
+	if cfg.ManualRepos[1].Npub != "npub1abc" || cfg.ManualRepos[1].Name != "beta" {
+		t.Fatalf("manual_repos[1] mismatch: %+v", cfg.ManualRepos[1])
+	}
+}
+
+func TestLoad_RejectsManualRepo_MissingFields(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "cairn.toml")
+	body := `
+mode = "personal"
+
+[[manual_repos]]
+npub = "npub1abc"
+name = "alpha"
+# path missing
+`
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := config.Load(path); err == nil {
+		t.Fatal("Load: want error for missing path, got nil")
+	}
+}
