@@ -38,3 +38,16 @@ log_format = "json"           # text | json
 | `--debug`      | sets `log_level=debug`  |
 
 Later plans add the `[git]`, `[nostr]`, `[gateway]`, `[personal]`, `[repo]`, `[auth]`, `[render]`, and `[overrides]` sections described in the design spec.
+
+## Plan-02 keys
+
+```toml
+[[manual_repos]]
+npub = "npub1abc"
+name = "myproject"
+path = "/var/lib/cairn/repos/myproject.git"
+```
+
+Each `[[manual_repos]]` entry registers one bare clone on disk under the URL
+`/<npub>/<name>`. Plan 06 will replace this static configuration with Nostr
+discovery, but the URL grammar will remain stable.
