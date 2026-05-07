@@ -8,6 +8,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/prometheus/client_golang/prometheus"
 
+	"github.com/satishbabariya/cairn/build"
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
@@ -29,6 +30,7 @@ func New(cfg config.Config, db *sql.DB, log *slog.Logger) (http.Handler, error) 
 	r.Method("GET", "/+health/live", handlers.Live())
 	r.Method("GET", "/+health/ready", handlers.Ready(func() error { return db.Ping() }))
 	r.Method("GET", "/+metrics", handlers.Metrics(reg))
+	r.Mount("/+static", handlers.Static(build.Assets()))
 
 	r.Method("GET", "/", handlers.Home(cfg.Mode))
 	r.Method("GET", "/{npub}/{repo}", handlers.RepoPlaceholder(cfg.Mode))
