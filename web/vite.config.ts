@@ -5,9 +5,9 @@ import { readdirSync } from 'node:fs';
 
 const islandsDir = resolve(__dirname, 'src/islands');
 const islands = readdirSync(islandsDir)
-  .filter((f) => f.endsWith('.svelte'))
+  .filter((f) => f.endsWith('.boot.ts'))
   .reduce<Record<string, string>>((acc, f) => {
-    const name = f.replace(/\.svelte$/, '');
+    const name = f.replace(/\.boot\.ts$/, '');
     acc[`islands/${name}`] = resolve(islandsDir, f);
     return acc;
   }, {});
