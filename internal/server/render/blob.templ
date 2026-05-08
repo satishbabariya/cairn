@@ -3,17 +3,20 @@ package render
 import (
 	"fmt"
 	"strconv"
+	"github.com/satishbabariya/cairn/internal/codeintel"
 )
 
 type BlobData struct {
-	Npub  string
-	Repo  string
-	Mode  string
-	Ref   string
-	Path  string
-	Size  int64
-	Lines []string
-	OID   string
+	Npub string
+	Repo string
+	Mode string
+	Ref  string
+	Path string
+	Size int64
+	OID  string
+
+	Language        codeintel.Language
+	HighlightedHTML string // pre-escaped, includes <span class="hl-..."> markup
 }
 
 templ Blob(d BlobData) {
@@ -28,16 +31,10 @@ templ Blob(d BlobData) {
 		<p class="muted">
 			{ strconv.FormatInt(d.Size, 10) } bytes ·
 			<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+raw/%s/%s", d.Npub, d.Repo, d.Ref, d.Path)) }>raw</a>
+			if d.Language != codeintel.LangNone {
+				· <code>{ string(d.Language) }</code>
+			}
 		</p>
-		<table class="blob">
-			<tbody>
-				for i, line := range d.Lines {
-					<tr id={ fmt.Sprintf("L%d", i+1) }>
-						<td class="ln"><a href={ templ.SafeURL(fmt.Sprintf("#L%d", i+1)) }>{ strconv.Itoa(i+1) }</a></td>
-						<td class="src"><pre>{ line }</pre></td>
-					</tr>
-				}
-			</tbody>
-		</table>
+		<pre class="blob"><code>@templ.Raw(d.HighlightedHTML)</code></pre>
 	}
 }

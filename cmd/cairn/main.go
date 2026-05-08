@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/satishbabariya/cairn/internal/codeintel"
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/index"
 	"github.com/satishbabariya/cairn/internal/logging"
@@ -78,7 +79,9 @@ func run(args []string) error {
 	}
 	defer mgr.Close()
 
-	handler, err := server.New(cfg, db, mgr, log)
+	ci := codeintel.NewService(codeintel.NewCache(db))
+
+	handler, err := server.New(cfg, db, mgr, ci, log)
 	if err != nil {
 		return fmt.Errorf("server.New: %w", err)
 	}

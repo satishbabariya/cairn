@@ -9,6 +9,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 
 	"github.com/satishbabariya/cairn/build"
+	"github.com/satishbabariya/cairn/internal/codeintel"
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
@@ -16,7 +17,7 @@ import (
 )
 
 // New assembles the cairn HTTP handler from its dependencies.
-func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, log *slog.Logger) (http.Handler, error) {
+func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Service, log *slog.Logger) (http.Handler, error) {
 	reg := prometheus.NewRegistry()
 
 	r := chi.NewRouter()
@@ -39,7 +40,7 @@ func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, log *slog.Logger) 
 		sub.Get("/+show/{oid}", handlers.Show(cfg.Mode))
 		sub.Get("/+raw/{ref}/*", handlers.Raw())
 		sub.Get("/+archive/{filename}", handlers.Archive())
-		sub.Get("/+/{ref}/*", handlers.Path(cfg.Mode))
+		sub.Get("/+/{ref}/*", handlers.Path(cfg.Mode, ci))
 	})
 
 	return r, nil

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/satishbabariya/cairn/internal/codeintel"
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/git/fixture"
 	"github.com/satishbabariya/cairn/internal/index"
@@ -48,8 +49,11 @@ func newServer(t *testing.T) http.Handler {
 	}
 	t.Cleanup(func() { _ = mgr.Close() })
 
+	db := newDB(t)
+	ci := codeintel.NewService(codeintel.NewCache(db))
+
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	h, err := server.New(cfg, newDB(t), mgr, log)
+	h, err := server.New(cfg, db, mgr, ci, log)
 	if err != nil {
 		t.Fatalf("server.New: %v", err)
 	}

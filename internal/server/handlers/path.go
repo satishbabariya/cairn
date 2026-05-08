@@ -2,20 +2,22 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/satishbabariya/cairn/internal/codeintel"
 	cairngit "github.com/satishbabariya/cairn/internal/git"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/server/render"
 )
 
-// Path handles /{npub}/{repo}/+/{ref}/*. It dispatches to a tree view or
-// blob view depending on what the path resolves to.
-func Path(mode string) http.HandlerFunc {
+// Path handles /{npub}/{repo}/+/{ref}/*. Tree paths render the directory; blob
+// paths run through codeintel and render the highlighted view.
+func Path(mode string, ci *codeintel.Service) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		fac := middleware.FacadeFrom(r.Context())
 		if fac == nil {
@@ -74,12 +76,21 @@ func Path(mode string) http.HandlerFunc {
 				http.Error(w, "blob too large; use raw link", http.StatusRequestEntityTooLarge)
 				return
 			}
-			lines := strings.Split(strings.TrimRight(string(body), "\n"), "\n")
+
+			repoKey := fmt.Sprintf("%s/%s", npub, repo)
+			rendered, err := ci.RenderBlob(r.Context(), repoKey, entry.Hash.String(), path, body)
+			if err != nil {
+				http.Error(w, "codeintel: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+
 			data := render.BlobData{
 				Npub: npub, Repo: repo, Mode: mode,
 				Ref: ref, Path: path,
-				Size: entry.Size, Lines: lines,
-				OID: entry.Hash.String(),
+				Size:            entry.Size,
+				OID:             entry.Hash.String(),
+				Language:        rendered.Language,
+				HighlightedHTML: rendered.HighlightsHTML,
 			}
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			_ = render.Blob(data).Render(r.Context(), w)

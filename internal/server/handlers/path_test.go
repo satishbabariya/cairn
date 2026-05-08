@@ -1,15 +1,19 @@
 package handlers_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/satishbabariya/cairn/internal/codeintel"
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/git/fixture"
+	"github.com/satishbabariya/cairn/internal/index"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/storage"
@@ -28,10 +32,20 @@ func newPathRouter(t *testing.T) http.Handler {
 	})
 	t.Cleanup(func() { _ = mgr.Close() })
 
+	db, err := index.OpenDB(filepath.Join(t.TempDir(), "cairn.db"))
+	if err != nil {
+		t.Fatalf("OpenDB: %v", err)
+	}
+	if err := index.Migrate(context.Background(), db); err != nil {
+		t.Fatalf("Migrate: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	ci := codeintel.NewService(codeintel.NewCache(db))
+
 	r := chi.NewRouter()
 	r.Route("/{npub}/{repo}", func(sub chi.Router) {
 		sub.Use(middleware.RepoLookup(mgr))
-		sub.Get("/+/{ref}/*", handlers.Path("personal"))
+		sub.Get("/+/{ref}/*", handlers.Path("personal", ci))
 	})
 	return r
 }
@@ -53,11 +67,23 @@ func TestPath_RendersBlob(t *testing.T) {
 	if rr.Code != 200 {
 		t.Fatalf("status: %d", rr.Code)
 	}
-	if !strings.Contains(rr.Body.String(), "package main") {
-		t.Fatalf("blob content missing: %s", rr.Body.String())
+	body := rr.Body.String()
+	// Highlights wrap "package" in a span; the source identifier "main" is
+	// rendered as plain text after the keyword span.
+	if !strings.Contains(body, `>package</span>`) || !strings.Contains(body, "main") {
+		t.Fatalf("blob content missing: %s", body)
 	}
-	if !strings.Contains(rr.Body.String(), `id="L1"`) {
-		t.Fatalf("blob lacks line anchor")
+}
+
+func TestPath_BlobHasHighlightSpans(t *testing.T) {
+	rr := httptest.NewRecorder()
+	newPathRouter(t).ServeHTTP(rr, httptest.NewRequest("GET", "/n/alpha/+/HEAD/src/main.go", nil))
+	if rr.Code != 200 {
+		t.Fatalf("status: %d", rr.Code)
+	}
+	body := rr.Body.String()
+	if !strings.Contains(body, `class="hl-keyword"`) {
+		t.Fatalf("blob lacks highlight spans:\n%s", body)
 	}
 }
 
