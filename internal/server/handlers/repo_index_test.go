@@ -10,6 +10,7 @@ import (
 
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/git/fixture"
+	"github.com/satishbabariya/cairn/internal/render/markdown"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/storage"
@@ -34,7 +35,7 @@ func newRepoRouter(t *testing.T, mode string) (http.Handler, *storage.Manager) {
 	r := chi.NewRouter()
 	r.Route("/{npub}/{repo}", func(sub chi.Router) {
 		sub.Use(middleware.RepoLookup(mgr))
-		sub.Get("/", handlers.RepoIndex(mode))
+		sub.Get("/", handlers.RepoIndex(mode, markdown.NewRenderer()))
 	})
 	return r, mgr
 }

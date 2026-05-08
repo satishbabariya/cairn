@@ -14,8 +14,8 @@ type RepoIndexData struct {
 	Subject   string
 	Author    string
 	When      string
-	Children  []cairngit.PathEntry
-	ReadmeRaw string
+	Children   []cairngit.PathEntry
+	ReadmeHTML string
 }
 
 templ RepoIndex(d RepoIndexData) {
@@ -52,10 +52,10 @@ templ RepoIndex(d RepoIndexData) {
 				</tbody>
 			</table>
 		</section>
-		if d.ReadmeRaw != "" {
+		if d.ReadmeHTML != "" {
 			<section class="readme">
 				<h2>README</h2>
-				<pre>{ d.ReadmeRaw }</pre>
+				<div class="md">@templ.Raw(d.ReadmeHTML)</div>
 			</section>
 		}
 	}

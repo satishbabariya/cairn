@@ -16,6 +16,7 @@ import (
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/index"
 	"github.com/satishbabariya/cairn/internal/logging"
+	"github.com/satishbabariya/cairn/internal/render/markdown"
 	"github.com/satishbabariya/cairn/internal/server"
 	"github.com/satishbabariya/cairn/internal/storage"
 )
@@ -80,8 +81,9 @@ func run(args []string) error {
 	defer mgr.Close()
 
 	ci := codeintel.NewService(codeintel.NewCache(db))
+	mdr := markdown.NewRenderer()
 
-	handler, err := server.New(cfg, db, mgr, ci, log)
+	handler, err := server.New(cfg, db, mgr, ci, mdr, log)
 	if err != nil {
 		return fmt.Errorf("server.New: %w", err)
 	}

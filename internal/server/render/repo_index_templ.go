@@ -14,16 +14,16 @@ import (
 )
 
 type RepoIndexData struct {
-	Npub      string
-	Repo      string
-	Mode      string
-	HeadShort string
-	HeadFull  string
-	Subject   string
-	Author    string
-	When      string
-	Children  []cairngit.PathEntry
-	ReadmeRaw string
+	Npub       string
+	Repo       string
+	Mode       string
+	HeadShort  string
+	HeadFull   string
+	Subject    string
+	Author     string
+	When       string
+	Children   []cairngit.PathEntry
+	ReadmeHTML string
 }
 
 func RepoIndex(d RepoIndexData) templ.Component {
@@ -259,21 +259,16 @@ func RepoIndex(d RepoIndexData) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if d.ReadmeRaw != "" {
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<section class=\"readme\"><h2>README</h2><pre>")
+			if d.ReadmeHTML != "" {
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("<section class=\"readme\"><h2>README</h2><div class=\"md\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(d.ReadmeRaw)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/server/render/repo_index.templ`, Line: 58, Col: 22}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+				templ_7745c5c3_Err = templ.Raw(d.ReadmeHTML).Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("</pre></section>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString("</div></section>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

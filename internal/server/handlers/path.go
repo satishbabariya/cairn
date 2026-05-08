@@ -11,13 +11,15 @@ import (
 
 	"github.com/satishbabariya/cairn/internal/codeintel"
 	cairngit "github.com/satishbabariya/cairn/internal/git"
+	"github.com/satishbabariya/cairn/internal/render/markdown"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/server/render"
 )
 
 // Path handles /{npub}/{repo}/+/{ref}/*. Tree paths render the directory; blob
-// paths run through codeintel and render the highlighted view.
-func Path(mode string, ci *codeintel.Service) http.HandlerFunc {
+// paths run through codeintel and render the highlighted view; .md blobs run
+// through the markdown renderer.
+func Path(mode string, ci *codeintel.Service, mdr *markdown.Renderer) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		fac := middleware.FacadeFrom(r.Context())
 		if fac == nil {
@@ -74,6 +76,28 @@ func Path(mode string, ci *codeintel.Service) http.HandlerFunc {
 			}
 			if int64(len(body)) > maxBytes {
 				http.Error(w, "blob too large; use raw link", http.StatusRequestEntityTooLarge)
+				return
+			}
+
+			// Markdown blobs go through the markdown renderer with full
+			// extension stack; everything else goes through codeintel.
+			if strings.HasSuffix(strings.ToLower(entry.Name), ".md") {
+				out, err := mdr.Render(body, markdown.RepoContext{
+					Npub: npub, Repo: repo, Ref: ref, Path: path,
+				})
+				if err != nil {
+					http.Error(w, "markdown: "+err.Error(), http.StatusInternalServerError)
+					return
+				}
+				data := render.DocData{
+					Npub: npub, Repo: repo, Mode: mode,
+					Ref: ref, Path: path,
+					HTML:       out.HTML,
+					HasMath:    out.HasMath,
+					HasMermaid: out.HasMermaid,
+				}
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				_ = render.Doc(data).Render(r.Context(), w)
 				return
 			}
 

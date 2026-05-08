@@ -14,6 +14,7 @@ import (
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/git/fixture"
 	"github.com/satishbabariya/cairn/internal/index"
+	"github.com/satishbabariya/cairn/internal/render/markdown"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/storage"
@@ -45,7 +46,7 @@ func newPathRouter(t *testing.T) http.Handler {
 	r := chi.NewRouter()
 	r.Route("/{npub}/{repo}", func(sub chi.Router) {
 		sub.Use(middleware.RepoLookup(mgr))
-		sub.Get("/+/{ref}/*", handlers.Path("personal", ci))
+		sub.Get("/+/{ref}/*", handlers.Path("personal", ci, markdown.NewRenderer()))
 	})
 	return r
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/git/fixture"
 	"github.com/satishbabariya/cairn/internal/index"
+	"github.com/satishbabariya/cairn/internal/render/markdown"
 	"github.com/satishbabariya/cairn/internal/server"
 	"github.com/satishbabariya/cairn/internal/storage"
 )
@@ -51,9 +52,10 @@ func newServer(t *testing.T) http.Handler {
 
 	db := newDB(t)
 	ci := codeintel.NewService(codeintel.NewCache(db))
+	mdr := markdown.NewRenderer()
 
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	h, err := server.New(cfg, db, mgr, ci, log)
+	h, err := server.New(cfg, db, mgr, ci, mdr, log)
 	if err != nil {
 		t.Fatalf("server.New: %v", err)
 	}

@@ -1,0 +1,28 @@
+package render
+
+type DocData struct {
+	Npub string
+	Repo string
+	Mode string
+	Ref  string
+	Path string
+
+	HTML       string
+	HasMath    bool
+	HasMermaid bool
+}
+
+templ Doc(d DocData) {
+	@Layout(d.Npub+"/"+d.Repo+" — "+d.Path, d.Mode) {
+		<article class="md">
+			@templ.Raw(d.HTML)
+		</article>
+		if d.HasMath {
+			<link rel="stylesheet" href="/+static/katex.css"/>
+			<script type="module" src="/+static/islands/katex.js"></script>
+		}
+		if d.HasMermaid {
+			<script type="module" src="/+static/islands/mermaid.js"></script>
+		}
+	}
+}

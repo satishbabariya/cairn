@@ -11,13 +11,14 @@ import (
 	"github.com/satishbabariya/cairn/build"
 	"github.com/satishbabariya/cairn/internal/codeintel"
 	"github.com/satishbabariya/cairn/internal/config"
+	"github.com/satishbabariya/cairn/internal/render/markdown"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/storage"
 )
 
 // New assembles the cairn HTTP handler from its dependencies.
-func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Service, log *slog.Logger) (http.Handler, error) {
+func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Service, mdr *markdown.Renderer, log *slog.Logger) (http.Handler, error) {
 	reg := prometheus.NewRegistry()
 
 	r := chi.NewRouter()
@@ -34,13 +35,13 @@ func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Serv
 
 	r.Route("/{npub}/{repo}", func(sub chi.Router) {
 		sub.Use(middleware.RepoLookup(mgr))
-		sub.Get("/", handlers.RepoIndex(cfg.Mode))
+		sub.Get("/", handlers.RepoIndex(cfg.Mode, mdr))
 		sub.Get("/+refs", handlers.Refs(cfg.Mode))
 		sub.Get("/+log/{ref}", handlers.Log(cfg.Mode))
 		sub.Get("/+show/{oid}", handlers.Show(cfg.Mode))
 		sub.Get("/+raw/{ref}/*", handlers.Raw())
 		sub.Get("/+archive/{filename}", handlers.Archive())
-		sub.Get("/+/{ref}/*", handlers.Path(cfg.Mode, ci))
+		sub.Get("/+/{ref}/*", handlers.Path(cfg.Mode, ci, mdr))
 	})
 
 	return r, nil
