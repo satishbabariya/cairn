@@ -63,3 +63,9 @@ The Plan-04 markdown renderer runs unconditionally for every `.md` blob and
 for the repo index README. There is no `[render]` config block yet — Plan 04
 ships sane defaults and exposes no knobs. A future plan may add toggles for
 KaTeX, Mermaid, and admonition syntax.
+
+## Plan-05 keys
+
+No new config keys yet. The worktree LRU defaults to 32 and lives at
+`$CAIRN_HOME/worktrees/`. A future plan may surface this and the per-result
+limit as `[search]` config keys.
