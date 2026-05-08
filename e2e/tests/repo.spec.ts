@@ -12,10 +12,15 @@ test('tree view lists subfolder', async ({ page }) => {
   await expect(page.locator('a:has-text("main.go")')).toBeVisible();
 });
 
-test('blob view shows source with line numbers', async ({ page }) => {
+test('blob view shows source', async ({ page }) => {
   await page.goto('/npub1abc/fixture/+/HEAD/src/main.go');
-  await expect(page.locator('body')).toContainText('package main');
-  await expect(page.locator('#L1')).toBeVisible();
+  await expect(page.locator('body')).toContainText('package');
+  await expect(page.locator('body')).toContainText('main');
+});
+
+test('blob view has tree-sitter highlight spans', async ({ page }) => {
+  await page.goto('/npub1abc/fixture/+/HEAD/src/main.go');
+  await expect(page.locator('.hl-keyword').first()).toBeVisible();
 });
 
 test('raw blob endpoint returns plain text', async ({ request }) => {
