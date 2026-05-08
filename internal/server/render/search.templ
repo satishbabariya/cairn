@@ -1,0 +1,62 @@
+package render
+
+import (
+	"fmt"
+	"strconv"
+	"github.com/satishbabariya/cairn/internal/search"
+)
+
+type SearchData struct {
+	Npub    string
+	Repo    string
+	Mode    string
+	Ref     string
+	Query   string
+	Results []search.Result
+	Error   string
+}
+
+templ Search(d SearchData) {
+	@Layout(d.Npub+"/"+d.Repo+" — search", d.Mode) {
+		<nav class="breadcrumbs">
+			<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s", d.Npub, d.Repo)) }>{ d.Npub }/{ d.Repo }</a>
+			<span> / </span>
+			<span>search</span>
+		</nav>
+		<form class="search-form" method="GET" action="">
+			<input
+				type="search"
+				name="q"
+				value={ d.Query }
+				placeholder="literal text, or path:*.go re:^func case:Foo"
+				autofocus
+				data-island="search-box"
+				data-endpoint={ fmt.Sprintf("/%s/%s/+search.json?ref=%s", d.Npub, d.Repo, d.Ref) }
+			/>
+			<input type="hidden" name="ref" value={ d.Ref }/>
+			<button type="submit">Search</button>
+		</form>
+		<div class="search-live"></div>
+		if d.Error != "" {
+			<p class="search-error">{ d.Error }</p>
+		}
+		if d.Query != "" && d.Error == "" {
+			if len(d.Results) == 0 {
+				<p class="muted">No matches.</p>
+			} else {
+				<p class="muted">{ strconv.Itoa(len(d.Results)) } matches.</p>
+				<ol class="search-results">
+					for _, r := range d.Results {
+						<li>
+							<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+/%s/%s#L%d", d.Npub, d.Repo, d.Ref, r.Path, r.Line)) }>
+								<code>{ r.Path }</code>:<span class="muted">{ strconv.Itoa(r.Line) }</span>
+							</a>
+							<pre><code>{ r.Snippet }</code></pre>
+						</li>
+					}
+				</ol>
+			}
+		}
+		<script type="module" src="/+static/islands/search-box.js"></script>
+	}
+}
