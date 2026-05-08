@@ -33,7 +33,10 @@ header {
   border-bottom: 1px solid var(--border);
 }
 
-header a { color: var(--fg); text-decoration: none; }
+header a {
+  color: var(--fg);
+  text-decoration: none;
+}
 
 .mode-pill {
   padding: 0.125rem 0.5rem;
@@ -43,10 +46,13 @@ header a { color: var(--fg); text-decoration: none; }
   color: var(--muted);
 }
 
-main { padding: 1.5rem; max-width: 80ch; }
+main {
+  padding: 1.5rem;
+  /* max-width: 80ch;  */
+}
 
 code {
-  background: rgba(127,127,127,0.12);
+  background: rgba(127, 127, 127, 0.12);
   padding: 0.1em 0.3em;
   border-radius: 4px;
 }
@@ -60,7 +66,7 @@ pre.blob {
   overflow: auto;
   font-size: 0.85rem;
   line-height: 1.5;
-  background: rgba(127,127,127,0.04);
+  background: rgba(127, 127, 127, 0.04);
 }
 
 pre.blob code {
@@ -69,24 +75,78 @@ pre.blob code {
   padding: 0;
 }
 
-.hl-keyword  { color: #cf222e; font-weight: 600; }
-.hl-string   { color: #0a3069; }
-.hl-number   { color: #0550ae; }
-.hl-comment  { color: #6e7781; font-style: italic; }
-.hl-function { color: #8250df; }
-.hl-type     { color: #953800; }
-.hl-constant { color: #0550ae; }
-.hl-variable { color: var(--fg); }
-.hl-operator { color: #0550ae; }
-.hl-punct    { color: var(--muted); }
+.hl-keyword {
+  color: #cf222e;
+  font-weight: 600;
+}
+
+.hl-string {
+  color: #0a3069;
+}
+
+.hl-number {
+  color: #0550ae;
+}
+
+.hl-comment {
+  color: #6e7781;
+  font-style: italic;
+}
+
+.hl-function {
+  color: #8250df;
+}
+
+.hl-type {
+  color: #953800;
+}
+
+.hl-constant {
+  color: #0550ae;
+}
+
+.hl-variable {
+  color: var(--fg);
+}
+
+.hl-operator {
+  color: #0550ae;
+}
+
+.hl-punct {
+  color: var(--muted);
+}
 
 @media (prefers-color-scheme: dark) {
-  .hl-keyword  { color: #ff7b72; }
-  .hl-string   { color: #a5d6ff; }
-  .hl-number   { color: #79c0ff; }
-  .hl-comment  { color: #8b949e; }
-  .hl-function { color: #d2a8ff; }
-  .hl-type     { color: #ffa657; }
-  .hl-constant { color: #79c0ff; }
-  .hl-operator { color: #79c0ff; }
+  .hl-keyword {
+    color: #ff7b72;
+  }
+
+  .hl-string {
+    color: #a5d6ff;
+  }
+
+  .hl-number {
+    color: #79c0ff;
+  }
+
+  .hl-comment {
+    color: #8b949e;
+  }
+
+  .hl-function {
+    color: #d2a8ff;
+  }
+
+  .hl-type {
+    color: #ffa657;
+  }
+
+  .hl-constant {
+    color: #79c0ff;
+  }
+
+  .hl-operator {
+    color: #79c0ff;
+  }
 }

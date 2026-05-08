@@ -22,6 +22,7 @@ export default defineConfig({
       input: {
         ...islands,
         'cairn.css': resolve(__dirname, 'src/cairn.css'),
+        'katex.css': resolve(__dirname, 'node_modules/katex/dist/katex.min.css'),
       },
       output: {
         entryFileNames: '[name].js',
