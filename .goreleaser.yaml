@@ -5,24 +5,34 @@ before:
     - sh -c "cd web && npm ci && npm run build"
 
 builds:
-  - id: cairn
+  - id: cairn-linux-amd64
     main: ./cmd/cairn
     binary: cairn
     env:
-      - CGO_ENABLED=0
+      - CGO_ENABLED=1
     flags:
       - -trimpath
     ldflags:
       - -s -w
-    goos: [linux, darwin, windows]
-    goarch: [amd64, arm64]
+    goos: [linux]
+    goarch: [amd64]
+
+  - id: cairn-linux-arm64
+    main: ./cmd/cairn
+    binary: cairn
+    env:
+      - CGO_ENABLED=1
+      - CC=aarch64-linux-gnu-gcc
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+    goos: [linux]
+    goarch: [arm64]
 
 archives:
   - id: cairn
     format: tar.gz
-    format_overrides:
-      - goos: windows
-        format: zip
     name_template: "cairn_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     files:
       - LICENSE

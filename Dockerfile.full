@@ -9,15 +9,16 @@ RUN npm run build
 
 FROM golang:1.23-alpine AS go-build
 WORKDIR /src
-RUN apk add --no-cache git
+RUN apk add --no-cache git build-base
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 COPY --from=web /src/build/dist ./build/dist
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/cairn ./cmd/cairn
+ENV CGO_ENABLED=1
+RUN go build -trimpath -ldflags="-s -w" -o /out/cairn ./cmd/cairn
 
 FROM alpine:3.20
-RUN apk add --no-cache ca-certificates git ripgrep tini \
+RUN apk add --no-cache ca-certificates git ripgrep tini libc6-compat \
     && addgroup -S cairn && adduser -S -G cairn cairn
 COPY --from=go-build /out/cairn /usr/local/bin/cairn
 USER cairn
