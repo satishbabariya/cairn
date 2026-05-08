@@ -51,3 +51,9 @@ path = "/var/lib/cairn/repos/myproject.git"
 Each `[[manual_repos]]` entry registers one bare clone on disk under the URL
 `/<npub>/<name>`. Plan 06 will replace this static configuration with Nostr
 discovery, but the URL grammar will remain stable.
+
+## Plan-03 keys
+
+No new config keys. Tree-sitter highlighting runs unconditionally for every
+supported file extension (go/rust/python/markdown). A future `[render]` block
+(Plan 04+) will gate features like Mermaid and KaTeX.
