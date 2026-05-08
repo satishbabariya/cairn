@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/microcosm-cc/bluemonday"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
@@ -48,7 +49,8 @@ type TOCEntry struct {
 
 // Renderer is the configured goldmark engine. Construct once at startup.
 type Renderer struct {
-	md goldmark.Markdown
+	md        goldmark.Markdown
+	sanitizer *bluemonday.Policy
 }
 
 // NewRenderer builds the default Plan-04 renderer.
@@ -67,7 +69,7 @@ func NewRenderer() *Renderer {
 			html.WithUnsafe(), // safe because bluemonday post-sanitizes (Task 9)
 		),
 	)
-	return &Renderer{md: md}
+	return &Renderer{md: md, sanitizer: policy()}
 }
 
 // Render returns rendered HTML plus page metadata.
@@ -84,6 +86,7 @@ func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
 	}
 	htmlOut := rewriteAdmonitions(buf.String())
 	htmlOut = renderMathReplacements(htmlOut)
+	htmlOut = r.sanitizer.Sanitize(htmlOut)
 	out.HTML = htmlOut
 	out.HasMermaid = strings.Contains(out.HTML, `class="mermaid"`)
 	out.HasMath = strings.Contains(out.HTML, `class="math`)
