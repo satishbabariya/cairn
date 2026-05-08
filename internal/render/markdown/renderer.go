@@ -57,6 +57,7 @@ func NewRenderer() *Renderer {
 			extension.GFM,
 			extension.Footnote,
 			emoji.Emoji,
+			FenceHighlighterExt,
 		),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
