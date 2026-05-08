@@ -13,10 +13,12 @@ import (
 	"fmt"
 
 	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
 	emoji "github.com/yuin/goldmark-emoji"
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/text"
 )
 
 // RepoContext is what the handler passes per request so link rewriting and
@@ -68,9 +70,37 @@ func NewRenderer() *Renderer {
 
 // Render returns rendered HTML plus page metadata.
 func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
+	doc := r.md.Parser().Parse(text.NewReader(src))
+
+	out := Output{TOC: collectTOC(doc, src)}
+
 	var buf bytes.Buffer
-	if err := r.md.Convert(src, &buf); err != nil {
+	if err := r.md.Renderer().Render(&buf, src, doc); err != nil {
 		return Output{}, fmt.Errorf("render: %w", err)
 	}
-	return Output{HTML: buf.String()}, nil
+	out.HTML = buf.String()
+	return out, nil
+}
+
+// collectTOC walks the AST and returns one TOCEntry per heading.
+func collectTOC(doc ast.Node, src []byte) []TOCEntry {
+	var out []TOCEntry
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		h, ok := n.(*ast.Heading)
+		if !ok {
+			return ast.WalkContinue, nil
+		}
+		text := string(h.Text(src))
+		idAttr, _ := h.AttributeString("id")
+		id := ""
+		if b, ok := idAttr.([]byte); ok {
+			id = string(b)
+		}
+		out = append(out, TOCEntry{Level: h.Level, Text: text, ID: id})
+		return ast.WalkContinue, nil
+	})
+	return out
 }
