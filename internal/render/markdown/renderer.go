@@ -82,7 +82,9 @@ func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
 	if err := r.md.Renderer().Render(&buf, src, doc); err != nil {
 		return Output{}, fmt.Errorf("render: %w", err)
 	}
-	out.HTML = rewriteAdmonitions(buf.String())
+	htmlOut := rewriteAdmonitions(buf.String())
+	htmlOut = renderMathReplacements(htmlOut)
+	out.HTML = htmlOut
 	out.HasMermaid = strings.Contains(out.HTML, `class="mermaid"`)
 	out.HasMath = strings.Contains(out.HTML, `class="math`)
 	return out, nil
