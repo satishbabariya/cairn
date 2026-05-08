@@ -55,5 +55,11 @@ discovery, but the URL grammar will remain stable.
 ## Plan-03 keys
 
 No new config keys. Tree-sitter highlighting runs unconditionally for every
-supported file extension (go/rust/python/markdown). A future `[render]` block
-(Plan 04+) will gate features like Mermaid and KaTeX.
+supported file extension (go/rust/python/markdown).
+
+## Plan-04 keys
+
+The Plan-04 markdown renderer runs unconditionally for every `.md` blob and
+for the repo index README. There is no `[render]` config block yet — Plan 04
+ships sane defaults and exposes no knobs. A future plan may add toggles for
+KaTeX, Mermaid, and admonition syntax.
