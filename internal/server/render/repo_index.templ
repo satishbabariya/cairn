@@ -31,6 +31,7 @@ templ RepoIndex(d RepoIndexData) {
 			<p class="links">
 				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+log/HEAD", d.Npub, d.Repo)) }>log</a>
 				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+refs", d.Npub, d.Repo)) }>refs</a>
+				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+search", d.Npub, d.Repo)) }>search</a>
 				<a href={ templ.SafeURL(fmt.Sprintf("/%s/%s/+archive/HEAD.tar.gz", d.Npub, d.Repo)) }>archive</a>
 			</p>
 		</section>

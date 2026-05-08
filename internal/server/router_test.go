@@ -16,6 +16,7 @@ import (
 	"github.com/satishbabariya/cairn/internal/git/fixture"
 	"github.com/satishbabariya/cairn/internal/index"
 	"github.com/satishbabariya/cairn/internal/render/markdown"
+	"github.com/satishbabariya/cairn/internal/search"
 	"github.com/satishbabariya/cairn/internal/server"
 	"github.com/satishbabariya/cairn/internal/storage"
 )
@@ -54,8 +55,15 @@ func newServer(t *testing.T) http.Handler {
 	ci := codeintel.NewService(codeintel.NewCache(db))
 	mdr := markdown.NewRenderer()
 
+	wm, err := search.NewManager(filepath.Join(t.TempDir(), "wt"), 4)
+	if err != nil {
+		t.Fatalf("search.NewManager: %v", err)
+	}
+	t.Cleanup(func() { _ = wm.Close() })
+	ssvc := search.NewService(wm, search.NewRunner())
+
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	h, err := server.New(cfg, db, mgr, ci, mdr, log)
+	h, err := server.New(cfg, db, mgr, ci, mdr, ssvc, log)
 	if err != nil {
 		t.Fatalf("server.New: %v", err)
 	}
@@ -79,6 +87,7 @@ func TestRouter_Routes(t *testing.T) {
 		{"/n/r/+raw/HEAD/README.md", 200, "hello"},
 		{"/no/such/repo", 404, ""},
 		{"/n/r/+/bogus/", 404, ""},
+		{"/n/r/+search", 200, "search-form"},
 	}
 	h := newServer(t)
 	for _, tc := range cases {

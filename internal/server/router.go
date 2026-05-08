@@ -12,13 +12,14 @@ import (
 	"github.com/satishbabariya/cairn/internal/codeintel"
 	"github.com/satishbabariya/cairn/internal/config"
 	"github.com/satishbabariya/cairn/internal/render/markdown"
+	"github.com/satishbabariya/cairn/internal/search"
 	"github.com/satishbabariya/cairn/internal/server/handlers"
 	"github.com/satishbabariya/cairn/internal/server/middleware"
 	"github.com/satishbabariya/cairn/internal/storage"
 )
 
 // New assembles the cairn HTTP handler from its dependencies.
-func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Service, mdr *markdown.Renderer, log *slog.Logger) (http.Handler, error) {
+func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Service, mdr *markdown.Renderer, ssvc *search.Service, log *slog.Logger) (http.Handler, error) {
 	reg := prometheus.NewRegistry()
 
 	r := chi.NewRouter()
@@ -42,6 +43,8 @@ func New(cfg config.Config, db *sql.DB, mgr *storage.Manager, ci *codeintel.Serv
 		sub.Get("/+raw/{ref}/*", handlers.Raw())
 		sub.Get("/+archive/{filename}", handlers.Archive())
 		sub.Get("/+/{ref}/*", handlers.Path(cfg.Mode, ci, mdr))
+		sub.Get("/+search", handlers.Search(cfg.Mode, ssvc))
+		sub.Get("/+search.json", handlers.SearchJSON(ssvc))
 	})
 
 	return r, nil
