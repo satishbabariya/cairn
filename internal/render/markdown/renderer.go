@@ -72,6 +72,8 @@ func NewRenderer() *Renderer {
 func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
 	doc := r.md.Parser().Parse(text.NewReader(src))
 
+	rewriteLinks(doc, ctx)
+
 	out := Output{TOC: collectTOC(doc, src)}
 
 	var buf bytes.Buffer
