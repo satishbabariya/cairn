@@ -196,3 +196,52 @@ pre.blob code {
 
 .math.math-inline { font-size: 1em; }
 .math.math-display { display: block; padding: 1em; text-align: center; background: rgba(127,127,127,0.04); }
+
+/* Search */
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.search-form input[type="search"] {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.9rem;
+  background: var(--bg);
+  color: var(--fg);
+}
+.search-form button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+}
+.search-form button:hover { border-color: var(--accent); }
+
+.search-results {
+  list-style: none;
+  padding: 0;
+  margin: 1em 0;
+}
+.search-results li {
+  margin: 0.75em 0;
+  padding-bottom: 0.75em;
+  border-bottom: 1px solid var(--border);
+}
+.search-results a code { font-size: 0.85rem; }
+.search-results pre {
+  margin: 0.25em 0 0 0;
+  padding: 0.5em 0.75em;
+  background: rgba(127,127,127,0.06);
+  border-radius: 3px;
+  overflow: auto;
+  font-size: 0.8rem;
+}
+
+.search-error { color: #cf222e; font-size: 0.9rem; }
