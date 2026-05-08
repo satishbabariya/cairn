@@ -12,20 +12,29 @@ type DocTree struct {
 	SidebarPath string // empty if no sidebar file present
 }
 
+// SubtreeFn returns the children of a tree path. Implementations typically
+// wrap a *cairngit.Facade.WalkPath call.
+type SubtreeFn func(treePath string) ([]cairngit.PathEntry, error)
+
 // DetectDocTree inspects root tree children and returns the first matching
 // docs directory by name (case-sensitive). Sidebar files looked for inside
-// it are: navbar.md, _sidebar.md (in that order).
-func DetectDocTree(children []cairngit.PathEntry) DocTree {
+// it are: navbar.md, _sidebar.md (in that order). subtree is called once
+// per detected docs root to enumerate its blobs.
+func DetectDocTree(rootChildren []cairngit.PathEntry, subtree SubtreeFn) DocTree {
 	candidates := []string{"Documentation", "docs"}
 	sidebarNames := []string{"navbar.md", "_sidebar.md"}
 
 	for _, want := range candidates {
-		for _, c := range children {
+		for _, c := range rootChildren {
 			if c.Kind != cairngit.EntryTree || c.Name != want {
 				continue
 			}
 			dt := DocTree{Root: want}
-			for _, s := range c.Children {
+			children, err := subtree(want)
+			if err != nil {
+				return dt
+			}
+			for _, s := range children {
 				if s.Kind != cairngit.EntryBlob {
 					continue
 				}
