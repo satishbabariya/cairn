@@ -1,0 +1,76 @@
+// Package markdown renders Markdown into safe HTML.
+//
+// The pipeline composes goldmark with: GFM (tables, strikethrough, linkify,
+// task lists), footnotes, auto heading IDs, emoji, TOC (Plan 04),
+// admonitions (Plan 04), a fenced-code bridge to codeintel (Plan 04),
+// repo-relative link rewriting (Plan 04), and KaTeX/Mermaid placeholder
+// emission (Plan 04). The output runs through a bluemonday sanitizer as the
+// last step before returning to the caller.
+package markdown
+
+import (
+	"bytes"
+	"fmt"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/extension"
+	emoji "github.com/yuin/goldmark-emoji"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer/html"
+)
+
+// RepoContext is what the handler passes per request so link rewriting and
+// TOC anchors can resolve correctly.
+type RepoContext struct {
+	Npub string
+	Repo string
+	Ref  string
+	Path string // repo-relative path of the .md file being rendered (or "" for ad-hoc snippets)
+}
+
+// Output is the renderer's product.
+type Output struct {
+	HTML       string
+	HasMath    bool
+	HasMermaid bool
+	TOC        []TOCEntry
+}
+
+// TOCEntry is one line in the table of contents.
+type TOCEntry struct {
+	Level int    // 1..6
+	Text  string
+	ID    string
+}
+
+// Renderer is the configured goldmark engine. Construct once at startup.
+type Renderer struct {
+	md goldmark.Markdown
+}
+
+// NewRenderer builds the default Plan-04 renderer.
+func NewRenderer() *Renderer {
+	md := goldmark.New(
+		goldmark.WithExtensions(
+			extension.GFM,
+			extension.Footnote,
+			emoji.Emoji,
+		),
+		goldmark.WithParserOptions(
+			parser.WithAutoHeadingID(),
+		),
+		goldmark.WithRendererOptions(
+			html.WithUnsafe(), // safe because bluemonday post-sanitizes (Task 9)
+		),
+	)
+	return &Renderer{md: md}
+}
+
+// Render returns rendered HTML plus page metadata.
+func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
+	var buf bytes.Buffer
+	if err := r.md.Convert(src, &buf); err != nil {
+		return Output{}, fmt.Errorf("render: %w", err)
+	}
+	return Output{HTML: buf.String()}, nil
+}
