@@ -25,6 +25,37 @@ function buildFixture() {
   sh('git commit -m "initial commit"');
   writeFileSync(join(REPO_SRC, 'src/main.go'), 'package main\n\nfunc main() { /* updated */ }\n');
   sh('git commit -am "second commit"');
+
+  writeFileSync(
+    join(REPO_SRC, 'GUIDE.md'),
+    [
+      '# Guide',
+      '',
+      'See the [intro](./README.md) for context.',
+      '',
+      '> [!NOTE]',
+      '> This is a note.',
+      '',
+      '```go',
+      'package main',
+      '',
+      'func main() {}',
+      '```',
+      '',
+      'Inline math: $a + b$ here.',
+      '',
+      '$$',
+      'E = mc^2',
+      '$$',
+      '',
+      '```mermaid',
+      'graph TD',
+      '  A --> B',
+      '```',
+      '',
+    ].join('\n'),
+  );
+  sh('git add . && git commit -m "add GUIDE.md"');
   sh(`git clone --bare ${REPO_SRC} ${REPO_BARE}`, ROOT);
 
   writeFileSync(

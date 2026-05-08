@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 
 test('repo index renders fixture content', async ({ page }) => {
   await page.goto('/npub1abc/fixture');
-  await expect(page.locator('h1')).toContainText('npub1abc/fixture');
+  await expect(page.locator('section.repo-head h1')).toContainText('npub1abc/fixture');
   await expect(page.locator('body')).toContainText('README.md');
-  await expect(page.locator('body')).toContainText('second commit');
+  await expect(page.locator('section.repo-head')).toContainText('add GUIDE.md');
 });
 
 test('tree view lists subfolder', async ({ page }) => {
