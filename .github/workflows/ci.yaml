@@ -24,13 +24,19 @@ jobs:
           cd web
           npm ci
           npm run build
+      - name: Install C toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
       - name: templ generate
         run: go run github.com/a-h/templ/cmd/templ@v0.2.778 generate
       - name: go vet
         run: go vet ./...
       - name: golangci-lint
         run: go run github.com/golangci/golangci-lint/cmd/golangci-lint@v1.62.0 run ./...
-      - name: go test
+      - name: go test (CGO)
+        env:
+          CGO_ENABLED: '1'
         run: go test -race -coverprofile=coverage.txt ./...
       - uses: actions/upload-artifact@v4
         with:
@@ -54,7 +60,13 @@ jobs:
           cd web
           npm ci
           npm run build
+      - name: Install C toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
       - name: Build cairn binary
+        env:
+          CGO_ENABLED: '1'
         run: |
           go run github.com/a-h/templ/cmd/templ@v0.2.778 generate
           go build -o cairn ./cmd/cairn
@@ -87,6 +99,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install C toolchains (host + arm64 cross)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-aarch64-linux-gnu
       - name: Build web assets
         run: |
           cd web
