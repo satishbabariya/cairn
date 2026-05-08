@@ -78,7 +78,7 @@ func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
 	if err := r.md.Renderer().Render(&buf, src, doc); err != nil {
 		return Output{}, fmt.Errorf("render: %w", err)
 	}
-	out.HTML = buf.String()
+	out.HTML = rewriteAdmonitions(buf.String())
 	return out, nil
 }
 
