@@ -11,6 +11,7 @@ package markdown
 import (
 	"bytes"
 	"fmt"
+	"strings"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -82,6 +83,8 @@ func (r *Renderer) Render(src []byte, ctx RepoContext) (Output, error) {
 		return Output{}, fmt.Errorf("render: %w", err)
 	}
 	out.HTML = rewriteAdmonitions(buf.String())
+	out.HasMermaid = strings.Contains(out.HTML, `class="mermaid"`)
+	out.HasMath = strings.Contains(out.HTML, `class="math`)
 	return out, nil
 }
 
