@@ -5,7 +5,7 @@ go 1.24.1
 require (
 	github.com/BurntSushi/toml v1.4.0
 	github.com/a-h/templ v0.2.778
-	github.com/go-chi/chi/v5 v5.1.0
+	github.com/go-chi/chi/v5 v5.2.2
 	github.com/go-git/go-git/v5 v5.13.1
 	github.com/prometheus/client_golang v1.20.5
 	github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82
